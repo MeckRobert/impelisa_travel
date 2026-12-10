@@ -20,7 +20,6 @@ export default function SafariPackagesPage() {
     <main>
       <Navbar />
       <PageHero 
-        className="h-[420px] md:h-[500px]"
         label="Tailor-Made Journeys"
         title="Safari Packages"
         subtitle="Choose from our carefully crafted safari packages or let us create a custom itinerary just for you."
