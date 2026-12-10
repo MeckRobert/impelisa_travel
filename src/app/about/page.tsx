@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 const values = [
   {
-    icon: "🏆",
+    icon: "",
     title: "Trusted & Certified",
     subtitle: "Tour Operator",
     desc: "Fully licensed and certified by Tanzania's national tourism authorities with a proven track record.",
   },
   {
-    icon: "🌍",
+    icon: "",
     title: "Local Expertise",
     subtitle: "Global Standards",
     desc: "Born and raised in Tanzania, our guides bring unmatched local knowledge and international hospitality.",
   },
   {
-    icon: "🌱",
+    icon: "",
     title: "Sustainable Travel",
     subtitle: "for a Better Tomorrow",
     desc: "We partner with local communities and conservation projects to ensure responsible, eco-friendly tourism.",
@@ -72,7 +72,7 @@ export default function AboutPage() {
         label="Our Story"
         title="About Us"
         subtitle="At Impelisa Travel & Tours Africa, we turn your travel dreams into unforgettable realities."
-        imageSrc="/images/serengeti.jpg"
+        imageSrc="/images/about.png"
         imageAlt="Serengeti landscape at sunset"
       />
 
@@ -156,11 +156,11 @@ export default function AboutPage() {
           <div className="grid sm:grid-cols-3 gap-6">
             {values.map((v) => (
               <div key={v.title} className="bg-[var(--bg-3)] rounded-2xl p-8 border border-white/8 hover:border-[var(--gold)]/30 transition-colors">
-                <div className="w-14 h-14 rounded-xl bg-[var(--gold)]/10 flex items-center justify-center text-2xl mb-5 border border-[var(--gold)]/20">
+                {/* <div className="w-14 h-14 rounded-xl bg-[var(--gold)]/10 flex items-center justify-center text-2xl mb-5 border border-[var(--gold)]/20">
                   {v.icon}
-                </div>
-                <h3 className="text-white font-bold text-base mb-1">{v.title}</h3>
-                <p className="text-[var(--gold)] text-xs font-semibold mb-3">{v.subtitle}</p>
+                </div> */}
+                <h3 className="text-white font-bold text-base text-center mb-1">{v.title}</h3>
+                <p className="text-[var(--gold)] text-xs text-center font-semibold mb-3">{v.subtitle}</p>
                 <p className="text-white/55 text-sm leading-relaxed">{v.desc}</p>
               </div>
             ))}
@@ -179,7 +179,7 @@ export default function AboutPage() {
             {team.map((member) => (
               <div key={member.name} className="bg-[var(--bg-3)] rounded-2xl p-8 border border-white/8 text-center card-hover">
                 <div className="w-20 h-20 rounded-full bg-[var(--gold)]/10 border-2 border-[var(--gold)]/30 flex items-center justify-center text-4xl mx-auto mb-4">
-                  {member.emoji}
+                  
                 </div>
                 <h3 className="text-white font-bold text-base mb-1">{member.name}</h3>
                 <p className="text-[var(--gold)] text-xs font-semibold mb-1">{member.role}</p>

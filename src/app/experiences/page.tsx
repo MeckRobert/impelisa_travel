@@ -88,7 +88,7 @@ export default function ExperiencesPage() {
         label="More Than a Trip"
         title="Unforgettable Experiences"
         subtitle="Go beyond the ordinary. Experience the real Africa through unique adventures, culture, and wildlife encounters."
-        imageSrc="/images/hero-safari.png"
+        imageSrc="/images/experience.png"
         imageAlt="Hot air balloon over the Serengeti"
       />
 

@@ -257,21 +257,7 @@ export default function TripPlannerModal() {
                     {t.planner.contact}
                   </p>
 
-                  {/* Full Name */}
-                  <div className="mb-3">
-                    <label className="block text-white/55 text-[11px] font-semibold tracking-wider uppercase mb-1.5">
-                      {t.planner.fullName}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. Meck Robert"
-                        className="input-dark pl-9 text-sm"
-                      />
-                    </div>
-                  </div>
+                 
 
                   {/* Email */}
                   <div className="mb-3">
@@ -290,22 +276,7 @@ export default function TripPlannerModal() {
                     </div>
                   </div>
 
-                  {/* Phone */}
-                  <div>
-                    <label className="block text-white/55 text-[11px] font-semibold tracking-wider uppercase mb-1.5">
-                      {t.planner.phone} <span className="text-[var(--gold)]">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+1 (555) 000-0000"
-                        className="input-dark pl-9 text-sm"
-                      />
-                    </div>
-                  </div>
+                 
                 </div>
 
                 {/* Divider */}

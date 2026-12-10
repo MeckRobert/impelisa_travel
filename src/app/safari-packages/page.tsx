@@ -21,9 +21,9 @@ export default function SafariPackagesPage() {
       <Navbar />
       <PageHero 
         label="Tailor-Made Journeys"
-        title="Safari Packages"
+        title="Beach & Safari"
         subtitle="Choose from our carefully crafted safari packages or let us create a custom itinerary just for you."
-        imageSrc="/images/safari-jeep.jpg"
+        imageSrc="/images/beach.png"
         imageAlt="Safari jeep in the savannah"
       />
 
