@@ -6,6 +6,9 @@ export interface TripPreFill {
   startDate?: string;
   endDate?: string;
   numTravellers?: string;
+  adults?: number;
+  children?: number;
+  travelWith?: string;
 }
 
 interface TripPlannerContextType {

@@ -73,7 +73,17 @@ export default function TripPlannerModal() {
       if (preFill.destination) setDestination(preFill.destination);
       if (preFill.startDate && preFill.startDate >= today) setStartDate(preFill.startDate);
       if (preFill.endDate && preFill.endDate >= today) setEndDate(preFill.endDate);
-      if (preFill.numTravellers) setNumTravellers(preFill.numTravellers);
+      if (preFill.numTravellers) {
+        const n = Number(preFill.numTravellers);
+        if (!Number.isNaN(n)) {
+          if (n <= 1) setNumTravellers(t.planner.t1);
+          else if (n === 2) setNumTravellers(t.planner.t2);
+          else if (n <= 4) setNumTravellers(t.planner.t34);
+          else setNumTravellers(t.planner.t5);
+        } else {
+          setNumTravellers(preFill.numTravellers);
+        }
+      }
       setTimeout(() => setMounted(true), 10);
     } else {
       setMounted(false);

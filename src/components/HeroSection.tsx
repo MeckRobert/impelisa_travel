@@ -1,84 +1,128 @@
 "use client";
+import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTripPlanner } from "@/context/TripPlannerContext";
+
+const companions = ["couple", "solo", "family", "friends"] as const;
+type Companion = (typeof companions)[number];
 
 export default function HeroSection() {
   const { t } = useLanguage();
+  const { openModal } = useTripPlanner();
+  const [adults, setAdults] = useState(2);
+  const [children, setChildren] = useState(0);
+  const [withWho, setWithWho] = useState<Companion>("couple");
+
+  const companionLabel: Record<Companion, string> = {
+    couple: t.hero.couple,
+    solo: t.hero.solo,
+    family: t.hero.family,
+    friends: t.hero.friends,
+  };
+
+  const startCustomizing = () => {
+    const total = Math.max(1, adults + children);
+    openModal({
+      numTravellers: String(total),
+      adults,
+      children,
+      travelWith: withWho,
+    });
+  };
 
   return (
-    <section className="on-media relative min-h-screen flex items-center overflow-hidden">
-      {/* Background Image */}
+    <section className="on-media relative min-h-[calc(100vh-132px)] flex items-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/hero-safari.png"
-          alt="African safari landscape with lion at sunset"
+          src="/images/hero.png"
+          alt="Wildlife safari in Tanzania"
           fill
           priority
-          className="object-cover object-center"
+          className="object-cover object-[center_30%]"
         />
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-black/40" />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 pt-24 pb-16 flex flex-col lg:flex-row items-center lg:items-start gap-10 lg:gap-0">
-        {/* Left: Hero Text */}
-        <div className="flex-1 max-w-xl">
-          {/* Tag line */}
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-[var(--gold)] text-xs font-semibold tracking-[0.2em] uppercase">
-              {t.hero.explore}
-            </span>
-            <span className="text-white/30">•</span>
-            <span className="text-[var(--gold)] text-xs font-semibold tracking-[0.2em] uppercase">
-              {t.hero.discover}
-            </span>
-            <span className="text-white/30">•</span>
-            <span className="text-[var(--gold)] text-xs font-semibold tracking-[0.2em] uppercase">
-              {t.hero.experience}
-            </span>
-          </div>
-
-          <h1 className="text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6">
-            <span className="text-white block">{t.hero.title1}</span>
-            <span className="text-[var(--gold-light)]">{t.hero.title2}</span>
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 py-16 lg:py-20 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
+        <div className="max-w-2xl">
+          <div className="w-16 h-px bg-white/80 mb-6" />
+          <h1 className="font-playfair text-[2.6rem] sm:text-5xl xl:text-[3.6rem] leading-[1.12] font-normal text-white mb-6">
+            {t.hero.headline}
           </h1>
-
-          <p className="text-white/70 text-base lg:text-lg leading-relaxed mb-8 max-w-md">
+          <p className="text-white/90 text-base lg:text-lg leading-relaxed max-w-xl">
             {t.hero.body}
           </p>
-
-          <div className="flex flex-wrap gap-4">
-            <Link href="/destinations" className="btn-gold text-sm">
-              {t.hero.exploreDestinations}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg>
-            </Link>
-            <button className="btn-outline text-sm">
-              <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
-              </span>
-              {t.hero.watchStory}
-            </button>
-          </div>
-
-          {/* Scroll indicator */}
-          <div className="mt-12 hidden lg:flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full border-2 border-white/30 flex items-center justify-center animate-bounce">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                <path d="M12 5v14M5 12l7 7 7-7"/>
-              </svg>
-            </div>
-            <span className="text-white/40 text-xs tracking-widest uppercase">{t.hero.scroll}</span>
-          </div>
         </div>
 
-       
+        <div className="w-full max-w-[420px] lg:ml-auto rounded-md bg-[#1b1b1b]/88 backdrop-blur-md text-white px-7 py-8 shadow-2xl">
+          <h2 className="font-playfair text-[1.65rem] leading-snug mb-6">
+            {t.hero.planTitle}
+          </h2>
+
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            <label className="block">
+              <span className="block text-[11px] tracking-[0.14em] font-semibold text-[#E8B84B] mb-2">
+                {t.hero.adults}
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={adults}
+                onChange={(e) => setAdults(Math.max(1, Number(e.target.value) || 1))}
+                className="w-full h-11 rounded-sm bg-white text-[#222] px-3 outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[11px] tracking-[0.14em] font-semibold text-[#E8B84B] mb-2">
+                {t.hero.children}
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={20}
+                value={children}
+                onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
+                className="w-full h-11 rounded-sm bg-white text-[#222] px-3 outline-none"
+              />
+            </label>
+          </div>
+
+          <p className="text-[11px] tracking-[0.14em] font-semibold text-[#E8B84B] mb-3">
+            {t.hero.travellingWith}
+          </p>
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            {companions.map((key) => {
+              const selected = withWho === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setWithWho(key)}
+                  className={`h-11 rounded-sm text-xs font-semibold tracking-[0.12em] uppercase transition-colors ${
+                    selected
+                      ? "bg-[#2a2a2a] ring-1 ring-white/25"
+                      : "bg-[#2f2f2f] hover:bg-[#3a3a3a]"
+                  }`}
+                >
+                  {companionLabel[key]}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={startCustomizing}
+            className="w-full h-12 rounded-sm bg-[#E39A2B] hover:bg-[#f0a832] text-white font-bold tracking-[0.12em] text-sm"
+          >
+            {t.hero.startCustomizing}
+          </button>
+          <p className="text-center text-[11px] text-white/55 mt-3 leading-relaxed">
+            {t.hero.planNote}
+          </p>
+        </div>
       </div>
     </section>
   );

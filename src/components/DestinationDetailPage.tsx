@@ -58,7 +58,7 @@ export default function DestinationDetailPage({ config }: { config: DestinationC
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/85" />
 
         {/* Breadcrumb */}
-        <div className="absolute top-24 left-0 right-0 max-w-[1320px] mx-auto px-6">
+        <div className="absolute top-8 left-0 right-0 max-w-[1320px] mx-auto px-6">
           <Link
             href="/destinations"
             className="inline-flex items-center gap-2 text-white/60 hover:text-[var(--gold)] text-sm transition-colors duration-200 group"

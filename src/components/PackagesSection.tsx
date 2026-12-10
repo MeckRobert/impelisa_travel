@@ -1,189 +1,226 @@
+
 "use client";
-import Link from "next/link";
-import Image from "next/image";
-import { useLanguage } from "@/context/LanguageContext";
+
+import { useState } from "react";
+
+const packages = [
+  {
+    id: 1,
+    price: "2,124",
+    days: "11 Days",
+    title: "11 Days Safari & Zanzibar",
+    description: "Best of both worlds: wildlife and tropical beaches.",
+    category: "Safari",
+    image:
+      "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 2,
+    price: "2,932",
+    days: "15 Days",
+    title: "15 Days Safari & Zanzibar",
+    description: "Travel at your own pace through iconic parks and islands.",
+    category: "Safari",
+    image:
+      "https://images.unsplash.com/photo-1549366021-9f761d450615?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 3,
+    price: "2,288",
+    days: "9 Days",
+    title: "9 Days Safari",
+    description: "Experience the Great Migration and Mara River crossing.",
+    category: "Safari",
+    image:
+      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 4,
+    price: "1,565",
+    days: "7 Days",
+    title: "7 Days Safari",
+    description: "Visit two of Africa's remarkable wildlife destinations.",
+    category: "Safari",
+    image:
+      "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 5,
+    price: "1,771",
+    days: "6–7 Days",
+    title: "Climbing Kilimanjaro – Marangu Route",
+    description: "Experience an unforgettable climb with local guides.",
+    category: "Adventure",
+    image:
+      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 6,
+    price: "505",
+    days: "10 Days",
+    title: "10 Days Zanzibar",
+    description: "Discover turquoise waters, white sands and island culture.",
+    category: "Beach",
+    image:
+      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 7,
+    price: "3,089",
+    days: "10 Days",
+    title: "10 Days Safari in the South",
+    description: "Explore the beautiful southern national parks of Tanzania.",
+    category: "Safari",
+    image:
+      "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    id: 8,
+    price: "499",
+    days: "5–14 Days",
+    title: "Zanzibar Beach Packages",
+    description: "Enjoy days of relaxation in a tropical island paradise.",
+    category: "Beach",
+    image:
+      "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1000&q=85",
+  },
+];
 
 export default function PackagesSection() {
-  const { t } = useLanguage();
-  const packages = [
-    {
-      title: t.packagesHome.p1,
-      location: "Serengeti National Park",
-      days: `3 ${t.packagesHome.days}`,
-      nights: `2 ${t.packagesHome.nights}`,
-      tag: t.packagesHome.tagClassic,
-      image: "/images/serengeti.jpg",
-      bg: "bg-amber-950/30",
-    },
-    {
-      title: t.packagesHome.p2,
-      location: "Ngorongoro & Tarangire",
-      days: `5 ${t.packagesHome.days}`,
-      nights: `4 ${t.packagesHome.nights}`,
-      tag: t.packagesHome.tagFamily,
-      image: "/images/ngorongoro.jpg",
-      bg: "bg-emerald-950/30",
-      featured: true,
-    },
-    {
-      title: t.packagesHome.p3,
-      location: "Zanzibar",
-      days: `7 ${t.packagesHome.days}`,
-      nights: `6 ${t.packagesHome.nights}`,
-      tag: t.packagesHome.tagBeach,
-      image: "/images/zanzibar.jpg",
-      bg: "bg-cyan-950/30",
-    },
-    {
-      title: t.packagesHome.p4,
-      location: "Mount Kilimanjaro",
-      days: `8 ${t.packagesHome.days}`,
-      nights: `7 ${t.packagesHome.nights}`,
-      tag: t.packagesHome.tagLuxury,
-      image: "/images/kilimanjaro.jpg",
-      bg: "bg-blue-950/30",
-    },
-  ];
+  const [selectedPackage, setSelectedPackage] = useState<
+    (typeof packages)[number] | null
+  >(null);
 
-  const safariTypes = [
-    { label: t.packagesHome.classic, sub: t.packagesHome.days35 },
-    { label: t.packagesHome.luxury, sub: t.packagesHome.days510 },
-    { label: t.packagesHome.family, sub: t.packagesHome.days48 },
-    { label: t.packagesHome.photo, sub: t.packagesHome.days712 },
-    { label: t.packagesHome.beach, sub: t.packagesHome.days714 },
-  ];
+  const [showAll, setShowAll] = useState(false);
+
+  const visiblePackages = showAll ? packages : packages.slice(0, 8);
+
+  const enquire = (title: string) => {
+    const subject = encodeURIComponent(`Package Enquiry: ${title}`);
+    window.location.href = `mailto:info@impelisa.com?subject=${subject}`;
+  };
 
   return (
-    <section className="bg-[var(--bg)] py-20">
-      <div className="max-w-[1320px] mx-auto px-6">
-        {/* Header */}
-        <div className="text-center max-w-xl mx-auto mb-12">
-          <p className="section-label mb-2">{t.packagesHome.label}</p>
-          <h2 className="text-3xl lg:text-4xl font-bold text-white mb-3">
-            {t.packagesHome.title}
-          </h2>
-          <p className="text-white/55 text-sm leading-relaxed">
-            {t.packagesHome.body}
+    <section className="packages-section" id="packages">
+      <div className="packages-heading">
+        <div>
+          <span className="packages-subtitle">DISCOVER TANZANIA</span>
+          <h2>Our Top Beach &amp; Safari Packages</h2>
+          <p>
+            Explore unforgettable wildlife adventures, beautiful beaches
+            and amazing experiences across Tanzania.
           </p>
         </div>
+      </div>
 
-        {/* Safari Type Pills */}
-        <div className="flex flex-wrap gap-3 justify-center mb-12">
-          {safariTypes.map((type, i) => (
-            <button
-              key={type.label}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border
-                ${i === 0
-                  ? "bg-[var(--gold)] text-black border-[var(--gold)]"
-                  : "bg-transparent text-white/70 border-white/20 hover:border-[var(--gold)] hover:text-[var(--gold)]"
-                }`}
-            >
-              <span>{type.label}</span>
-              <span className="ml-1.5 text-xs opacity-60">{type.sub}</span>
-            </button>
-          ))}
-        </div>
+      <div className="packages-grid">
+        {visiblePackages.map((item) => (
+          <article className="package-card" key={item.id}>
+            <div className="package-image-wrapper">
+              <img
+                src={item.image}
+                alt={item.title}
+                className="package-image"
+              />
 
-        {/* Section sub-header */}
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="text-lg font-semibold text-white">{t.packagesHome.featured}</h3>
-          <Link
-            href="/safari-packages"
-            className="flex items-center gap-1.5 text-[var(--gold)] text-sm font-semibold hover:gap-2.5 transition-all"
-          >
-            {t.packagesHome.viewAll}
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </Link>
-        </div>
+              <span className="package-price">
+                From ${item.price} USD*
+              </span>
 
-        {/* Package Cards */}
-        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
-          {packages.map((pkg) => (
-            <div
-              key={pkg.title}
-              className={`relative rounded-xl border overflow-hidden card-hover group cursor-pointer
-                ${pkg.featured
-                  ? "border-[var(--gold)]/50 shadow-lg shadow-[var(--gold)]/10"
-                  : "border-white/8"
-                }`}
-            >
-              {/* Featured badge */}
-              {pkg.featured && (
-                <div className="absolute top-3 right-3 z-10 bg-[var(--gold)] text-black text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide">
-                  {t.packagesHome.popular}
-                </div>
-              )}
+              <span className="package-category">
+                {item.category}
+              </span>
+            </div>
 
-              {/* Image placeholder with gradient */}
-              
+            <div className="package-content">
+              <span className="package-days">{item.days}</span>
 
-              <div
-                className={`h-44 relative overflow-hidden ${pkg.bg} border-b border-white/8`}
-              >
-                {/* Background image */}
-                <Image
-                  src={pkg.image}
-                  alt={pkg.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  className="object-cover transition-transform duration-500 hover:scale-110"
-                />
+              <h3>{item.title}</h3>
 
-              </div>
+              <p>{item.description}</p>
 
-              {/* Content */}
-              <div className="p-5 bg-[var(--bg-3)]">
-                <span className="text-[var(--gold)] text-[10px] font-bold tracking-widest uppercase">
-                  {pkg.tag}
-                </span>
-                <h4 className="text-white font-semibold text-base mt-1 mb-2 leading-snug">
-                  {pkg.title}
-                </h4>
+              <div className="package-buttons">
+                <button
+                  className="package-enquire"
+                  onClick={() => enquire(item.title)}
+                >
+                  Enquire Now
+                </button>
 
-                <div className="flex items-center gap-1 text-white/50 text-xs mb-4">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                  </svg>
-                  {pkg.location}
-                </div>
-
-                <div className="flex items-center gap-3 mb-4 text-xs text-white/60">
-                  <span className="flex items-center gap-1">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="4" width="18" height="18" rx="2"/>
-                      <line x1="16" y1="2" x2="16" y2="6"/>
-                      <line x1="8" y1="2" x2="8" y2="6"/>
-                      <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    {pkg.days}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                    {pkg.nights}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-center">
-                
-                  <Link
-                    href="/safari-packages"
-                    className="flex items-center gap-1.5 w-full justify-center text-sm font-semibold text-white bg-white/10 hover:bg-[var(--gold)] hover:text-black px-4 py-2 rounded-lg transition-all duration-200"
-                  >
-                    {t.packagesHome.viewDetails}
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                  </Link>
-                </div>
+                <button
+                  className="package-read"
+                  onClick={() => setSelectedPackage(item)}
+                >
+                  Read More
+                </button>
               </div>
             </div>
-          ))}
-        </div>
+          </article>
+        ))}
       </div>
+
+      <div className="packages-bottom">
+        <button
+          className="show-packages"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? "SHOW FEWER TRIPS" : "SHOW ALL CUSTOMIZABLE TRIPS"}
+          <span>→</span>
+        </button>
+
+        <p>
+          Every journey can be customized to match your interests and budget.
+        </p>
+      </div>
+
+      {selectedPackage && (
+        <div
+          className="package-modal-overlay"
+          onClick={() => setSelectedPackage(null)}
+        >
+          <div
+            className="package-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="package-modal-close"
+              onClick={() => setSelectedPackage(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <img
+              src={selectedPackage.image}
+              alt={selectedPackage.title}
+            />
+
+            <div className="package-modal-content">
+              <span className="packages-subtitle">
+                {selectedPackage.days} · {selectedPackage.category}
+              </span>
+
+              <h2>{selectedPackage.title}</h2>
+
+              <p>{selectedPackage.description}</p>
+
+              <p>
+                Contact our travel team to customize your itinerary,
+                accommodation and activities.
+              </p>
+
+              <button
+                className="package-enquire"
+                onClick={() => enquire(selectedPackage.title)}
+              >
+                Enquire About This Trip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
