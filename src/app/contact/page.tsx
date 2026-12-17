@@ -74,7 +74,7 @@ export default function ContactPage() {
                       id="contact-name"
                       type="text"
                       required
-                      placeholder="Enter your name"
+                      placeholder={t.contactPage.namePh}
                       value={form.fullName}
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       className="input-dark text-sm"
@@ -84,13 +84,13 @@ export default function ContactPage() {
                   {/* Email */}
                   <div>
                     <label className="block text-white/60 text-xs font-semibold tracking-wider uppercase mb-1.5">
-                      Email Address *
+                      {t.contactPage.email}
                     </label>
                     <input
                       id="contact-email"
                       type="email"
                       required
-                      placeholder="Enter us"
+                      placeholder={t.contactPage.emailPh}
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className="input-dark text-sm"
@@ -100,12 +100,12 @@ export default function ContactPage() {
                   {/* Phone */}
                   <div>
                     <label className="block text-white/60 text-xs font-semibold tracking-wider uppercase mb-1.5">
-                      Phone Number
+                      {t.contactPage.phone}
                     </label>
                     <input
                       id="contact-phone"
                       type="tel"
-                      placeholder="Phone Number"
+                      placeholder={t.contactPage.phonePh}
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
                       className="input-dark text-sm"
@@ -115,7 +115,7 @@ export default function ContactPage() {
                   {/* Service */}
                   <div>
                     <label className="block text-white/60 text-xs font-semibold tracking-wider uppercase mb-1.5">
-                      Select a Service
+                      {t.contactPage.service}
                     </label>
                     <div className="relative">
                       <select
@@ -124,7 +124,7 @@ export default function ContactPage() {
                         onChange={(e) => setForm({ ...form, service: e.target.value })}
                         className="input-dark text-sm pr-8 cursor-pointer"
                       >
-                        <option value="">Choose a service</option>
+                        <option value="">{t.contactPage.choose}</option>
                         {services.map((s) => (
                           <option key={s} value={s}>{s}</option>
                         ))}
@@ -140,12 +140,12 @@ export default function ContactPage() {
                   {/* Message */}
                   <div>
                     <label className="block text-white/60 text-xs font-semibold tracking-wider uppercase mb-1.5">
-                      Your Message
+                      {t.contactPage.message}
                     </label>
                     <textarea
                       id="contact-message"
                       rows={5}
-                      placeholder="Type your message here..."
+                      placeholder={t.contactPage.messagePh}
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       className="input-dark text-sm resize-none"
@@ -156,7 +156,7 @@ export default function ContactPage() {
                     type="submit"
                     className="btn-gold w-full justify-center text-sm py-3.5 mt-2"
                   >
-                    Send Message
+                    {t.contactPage.sendBtn}
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <line x1="22" y1="2" x2="11" y2="13" />
                       <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -170,7 +170,7 @@ export default function ContactPage() {
             <div className="lg:col-span-2 space-y-5">
               {/* Info card */}
               <div className="bg-[var(--bg-3)] rounded-2xl p-7 border border-white/8">
-                <p className="section-label mb-4">Contact Information</p>
+                <p className="section-label mb-4">{t.contactPage.info}</p>
                 <div className="space-y-5">
                   <a
                     href="tel:+255672232743"
@@ -182,7 +182,7 @@ export default function ContactPage() {
                       </svg>
                     </div>
                     <div>
-                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">Call / WhatsApp</div>
+                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">{t.contactPage.call}</div>
                       <div className="text-white text-sm font-medium group-hover:text-[var(--gold)] transition-colors">
                         +255 67 222 2743
                       </div>
@@ -200,7 +200,7 @@ export default function ContactPage() {
                       </svg>
                     </div>
                     <div>
-                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">Reply within 24 hours</div>
+                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">{t.contactPage.reply}</div>
                       <div className="text-white text-sm font-medium group-hover:text-[var(--gold)] transition-colors">
                         info@impelisa.co.tz
                       </div>
@@ -215,7 +215,7 @@ export default function ContactPage() {
                       </svg>
                     </div>
                     <div>
-                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">Office Location</div>
+                      <div className="text-white/40 text-[11px] uppercase tracking-wider mb-0.5">{t.contactPage.office}</div>
                       <div className="text-white text-sm font-medium">Dar es Salaam, Tanzania</div>
                     </div>
                   </div>
@@ -223,7 +223,7 @@ export default function ContactPage() {
 
                 {/* Social */}
                 <div className="mt-6 pt-5 border-t border-white/8">
-                  <p className="text-white/40 text-[11px] uppercase tracking-wider mb-3">Follow Us</p>
+                  <p className="text-white/40 text-[11px] uppercase tracking-wider mb-3">{t.contactPage.follow}</p>
                   <div className="flex gap-2">
                     {["facebook", "instagram", "twitter", "youtube"].map((social) => (
                       <a
@@ -266,8 +266,8 @@ export default function ContactPage() {
                 <img src="/images/zanzibar.jpg" alt="Let's Plan Your Adventure" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <div className="text-[var(--gold)] text-xs font-bold uppercase tracking-widest mb-1">Let&apos;s Plan Your</div>
-                  <div className="text-white font-bold text-xl">Next Adventure!</div>
+                  <div className="text-[var(--gold)] text-xs font-bold uppercase tracking-widest mb-1">{t.contactPage.lets}</div>
+                  <div className="on-media text-white font-bold text-xl">{t.contactPage.next}</div>
                 </div>
               </div>
 
@@ -280,8 +280,8 @@ export default function ContactPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-[var(--gold)] font-semibold text-sm">Average Response Time</div>
-                  <div className="text-white/55 text-xs mt-0.5">We typically reply within 2–4 hours during business days</div>
+                  <div className="text-[var(--gold)] font-semibold text-sm">{t.contactPage.avg}</div>
+                  <div className="text-white/55 text-xs mt-0.5">{t.contactPage.avgBody}</div>
                 </div>
               </div>
             </div>
@@ -293,8 +293,8 @@ export default function ContactPage() {
       <section className="bg-[var(--bg-2)] py-16 border-t border-white/8">
         <div className="max-w-[1320px] mx-auto px-6">
           <div className="text-center mb-10">
-            <p className="section-label mb-2">Common Questions</p>
-            <h2 className="text-3xl font-bold text-white">Frequently Asked Questions</h2>
+            <p className="section-label mb-2">{t.contactPage.faqLabel}</p>
+            <h2 className="text-3xl font-bold text-white">{t.contactPage.faqTitle}</h2>
           </div>
           <div className="max-w-3xl mx-auto space-y-3">
             {faqs.map((faq, i) => (
@@ -332,9 +332,9 @@ export default function ContactPage() {
           </div>
           <div className="text-center mt-8">
             <p className="text-white/40 text-sm">
-              Still have questions?{" "}
+              {t.contactPage.still}{" "}
               <Link href="mailto:info@impelisa.co.tz" className="text-[var(--gold)] font-semibold hover:underline">
-                Email us directly
+                {t.contactPage.emailUs}
               </Link>
             </p>
           </div>

@@ -3,41 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
-const destinations = [
-  {
-    name: "Serengeti National Park",
-    country: "Tanzania",
-    image: "/images/serengeti.jpg",
-    href: "/destinations/serengeti",
-  },
-  {
-    name: "Ngorongoro Crater",
-    country: "Tanzania",
-    image: "/images/ngorongoro.jpg",
-    href: "/destinations/ngorongoro",
-  },
-  {
-    name: "Zanzibar",
-    country: "Tanzania",
-    image: "/images/zanzibar.jpg",
-    href: "/destinations/zanzibar",
-  },
-  {
-    name: "Mount Kilimanjaro",
-    country: "Tanzania",
-    image: "/images/kilimanjaro.jpg",
-    href: "/destinations/kilimanjaro",
-  },
-  {
-    name: "Mikumi National Park",
-    country: "Tanzania",
-    image: "/images/mikumi.jpg",
-    href: "/destinations/mikumi",
-  },
+const destinationCards = [
+  { key: "serengeti" as const, image: "/images/serengeti.jpg", href: "/destinations/serengeti" },
+  { key: "ngorongoro" as const, image: "/images/ngorongoro.jpg", href: "/destinations/ngorongoro" },
+  { key: "zanzibar" as const, image: "/images/zanzibar.jpg", href: "/destinations/zanzibar" },
+  { key: "kilimanjaro" as const, image: "/images/kilimanjaro.jpg", href: "/destinations/kilimanjaro" },
+  { key: "mikumi" as const, image: "/images/mikumi.jpg", href: "/destinations/mikumi" },
 ];
 
 export default function DestinationsSection() {
   const { t } = useLanguage();
+  const destinations = destinationCards.map((dest) => ({
+    ...dest,
+    name: t.destDetail[dest.key].name,
+    country: t.places.tanzania,
+  }));
   return (
     <section className="bg-[var(--bg)] py-20">
       <div className="max-w-[1320px] mx-auto px-6">

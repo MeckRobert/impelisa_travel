@@ -2,25 +2,10 @@
 import { useState, useEffect } from "react";
 import { useTripPlanner } from "@/context/TripPlannerContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { interpolate } from "@/i18n";
 
-const destinations = [
-  "Serengeti National Park",
-  "Ngorongoro Crater",
-  "Zanzibar",
-  "Mount Kilimanjaro",
-  "Mikumi National Park",
-  "Lake Manyara",
-  "Ruaha National Park",
-];
 
-const budgets = [
-  "Under $1,000",
-  "$1,000 – $2,500",
-  "$2,500 – $5,000",
-  "$5,000 – $10,000",
-  "$10,000+",
-  "Custom Budget",
-];
+const BUDGET_STEPS = [1000, 2500, 5000, 10000] as const;
 
 /** Local calendar date as YYYY-MM-DD so the picker cannot go before today. */
 function todayISODate() {
@@ -33,9 +18,35 @@ function todayISODate() {
 
 export default function TripPlannerModal() {
   const { isOpen, closeModal, preFill } = useTripPlanner();
-  const { t } = useLanguage();
+  const { t, formatPrice, currency } = useLanguage();
 
+  const destinations = [
+    t.destDetail.serengeti.name,
+    t.destDetail.ngorongoro.name,
+    t.destDetail.zanzibar.name,
+    t.destDetail.kilimanjaro.name,
+    t.destDetail.mikumi.name,
+    t.places.manyara,
+    t.places.ruaha,
+  ];
   const travellers = [t.planner.t1, t.planner.t2, t.planner.t34, t.planner.t5];
+  const budgets = [
+    interpolate(t.planner.budgetUnder, { price: formatPrice(BUDGET_STEPS[0]) }),
+    interpolate(t.planner.budgetRange, {
+      min: formatPrice(BUDGET_STEPS[0]),
+      max: formatPrice(BUDGET_STEPS[1]),
+    }),
+    interpolate(t.planner.budgetRange, {
+      min: formatPrice(BUDGET_STEPS[1]),
+      max: formatPrice(BUDGET_STEPS[2]),
+    }),
+    interpolate(t.planner.budgetRange, {
+      min: formatPrice(BUDGET_STEPS[2]),
+      max: formatPrice(BUDGET_STEPS[3]),
+    }),
+    interpolate(t.planner.budgetOver, { price: formatPrice(BUDGET_STEPS[3]) }),
+    t.planner.budgetCustom,
+  ];
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -56,6 +67,10 @@ export default function TripPlannerModal() {
   useEffect(() => {
     setMinDate(todayISODate());
   }, []);
+
+  useEffect(() => {
+    setBudget("");
+  }, [currency]);
 
   /* Set default traveller when translations load */
   useEffect(() => {
@@ -132,14 +147,14 @@ export default function TripPlannerModal() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        setApiError(data.error ?? "Something went wrong. Please try again.");
+        setApiError(data.error ?? t.planner.error);
         return;
       }
 
       setConfirmed(true);
       setTimeout(() => closeModal(), 6000);
     } catch {
-      setApiError("Network error. Please check your connection and try again.");
+      setApiError(t.planner.network);
     } finally {
       setLoading(false);
     }

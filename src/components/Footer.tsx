@@ -8,12 +8,12 @@ export default function Footer() {
   const { t } = useLanguage();
   const footerLinks = {
     [t.footer.destinations]: [
-      "Serengeti National Park",
-      "Ngorongoro Crater",
-      "Zanzibar",
-      "Mount Kilimanjaro",
-      "Mikumi National Park",
-      "Lake Manyara",
+      t.destDetail.serengeti.name,
+      t.destDetail.ngorongoro.name,
+      t.destDetail.zanzibar.name,
+      t.destDetail.kilimanjaro.name,
+      t.destDetail.mikumi.name,
+      t.places.manyara,
     ],
     [t.footer.packages]: [
       t.footer.classic,

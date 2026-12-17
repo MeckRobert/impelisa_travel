@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTripPlanner } from "@/context/TripPlannerContext";
-import { useLanguage } from "@/context/LanguageContext";
+import { currencyForLocale, useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { LOCALES } from "@/i18n";
 import { usePathname } from "next/navigation";
@@ -21,7 +21,12 @@ export default function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const pathname = usePathname();
   const { openModal } = useTripPlanner();
-  const { locale, t, setLocale } = useLanguage();
+  const {
+  locale,
+  t,
+  setLocale,
+  currency,
+} = useLanguage();
   const { theme, setTheme } = useTheme();
   const langRef = useRef<HTMLDivElement>(null);
 
@@ -33,11 +38,11 @@ export default function Navbar() {
       label: t.nav.destinations,
       href: "/destinations",
       children: [
-        { label: "Serengeti National Park", href: "/destinations/serengeti" },
-        { label: "Ngorongoro Crater", href: "/destinations/ngorongoro" },
-        { label: "Zanzibar", href: "/destinations/zanzibar" },
-        { label: "Mount Kilimanjaro", href: "/destinations/kilimanjaro" },
-        { label: "Mikumi National Park", href: "/destinations/mikumi" },
+        { label: t.destDetail.serengeti.name, href: "/destinations/serengeti" },
+        { label: t.destDetail.ngorongoro.name, href: "/destinations/ngorongoro" },
+        { label: t.destDetail.zanzibar.name, href: "/destinations/zanzibar" },
+        { label: t.destDetail.kilimanjaro.name, href: "/destinations/kilimanjaro" },
+        { label: t.destDetail.mikumi.name, href: "/destinations/mikumi" },
       ],
     },
     {
@@ -45,7 +50,7 @@ export default function Navbar() {
       href: "/safari-packages",
       children: [
         { label: t.nav.packages, href: "/safari-packages" },
-        { label: "Zanzibar", href: "/destinations/zanzibar" },
+        { label: t.destDetail.zanzibar.name, href: "/destinations/zanzibar" },
         { label: t.expPage.e6t, href: "/experiences" },
       ],
     },
@@ -61,11 +66,18 @@ export default function Navbar() {
       label: t.nav.hikingTrekking,
       href: "/destinations/kilimanjaro",
       children: [
-        { label: "Mount Kilimanjaro", href: "/destinations/kilimanjaro" },
+        { label: t.destDetail.kilimanjaro.name, href: "/destinations/kilimanjaro" },
         { label: t.expPage.e5t, href: "/experiences" },
       ],
     },
   ];
+ 
+  const FLAGS: Record<string, string> = {
+    en: "🇬🇧",
+    sw: "🇹🇿",
+    fr: "🇫🇷",
+    zh: "🇨🇳",
+  };
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -87,11 +99,11 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className="sticky top-0 z-50 bg-[var(--bg-2)] shadow-sm">
       <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:grid-rows-[36px_56px]">
         <Link
           href="/"
-          className="lg:row-span-2 shrink-0 flex items-center justify-center px-4 sm:px-5 py-2 bg-white"
+          className="lg:row-span-2 shrink-0 flex items-center justify-center px-4 sm:px-5 py-2 bg-[var(--bg-2)]"
         >
           <div className="relative w-[150px] sm:w-[180px] h-[64px] sm:h-[80px]">
             <Image
@@ -104,31 +116,31 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <div className="hidden lg:flex items-center h-9 px-5 gap-6 bg-white">
+        <div className="hidden lg:flex items-center h-9 px-5 gap-6 bg-[var(--bg-2)]">
             <a
               href="tel:+255659500557"
-              className="flex items-center gap-2 text-[13px] text-[#444] hover:text-[var(--gold-dark)]"
+              className="flex items-center gap-2 text-[13px] text-[var(--fg-muted)] hover:text-[var(--gold-dark)]"
             >
               <PhoneIcon />
               +255 659 500 557
             </a>
             <a
               href="mailto:info@impelisa.com"
-              className="flex items-center gap-2 text-[13px] text-[#444] hover:text-[var(--gold-dark)]"
+              className="flex items-center gap-2 text-[13px] text-[var(--fg-muted)] hover:text-[var(--gold-dark)]"
             >
               <MailIcon />
               info@impelisa.com
             </a>
 
             <div className="ml-auto flex items-center gap-5">
-              <Link href="/about" className="text-[13px] text-[#222] hover:text-[var(--gold-dark)]">
+              <Link href="/about" className="text-[13px] text-[var(--fg)] hover:text-[var(--gold-dark)]">
                 {t.nav.about}
               </Link>
-              <Link href="/blog" className="text-[13px] text-[#222] hover:text-[var(--gold-dark)]">
+              <Link href="/blog" className="text-[13px] text-[var(--fg)] hover:text-[var(--gold-dark)]">
                 {t.nav.travelTips}
               </Link>
 
-              <div className="flex items-center gap-3 text-[#111]">
+              <div className="flex items-center gap-3 text-[var(--fg)]">
                 <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
                   <InstagramIcon />
                 </a>
@@ -147,11 +159,12 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setLangOpen((open) => !open)}
-                  className="flex items-center gap-1.5 text-[13px] font-medium text-[#111]"
+                  className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--fg)]"
                   aria-label={t.nav.language}
                 >
-                  <span className="text-sm leading-none">🇬🇧</span>
+                  <span className="text-sm leading-none">{FLAGS[locale] ?? "🇬🇧"}</span>
                   {currentLang.short}
+                  <span className="text-[11px] font-semibold opacity-80">{currency}</span>
                   <ChevronDown />
                 </button>
                 {langOpen && (
@@ -171,7 +184,7 @@ export default function Navbar() {
                         }`}
                       >
                         <span>{item.label}</span>
-                        <span className="text-xs opacity-60">{item.short}</span>
+                        <span className="text-xs opacity-60">{currencyForLocale(item.id)}</span>
                       </button>
                     ))}
                   </div>
@@ -181,7 +194,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                className="p-1 text-[#444] hover:text-[#111]"
+                className="p-1 text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 aria-label={theme === "light" ? t.nav.themeDark : t.nav.themeLight}
               >
                 {theme === "light" ? <MoonIcon /> : <SunIcon />}
@@ -189,7 +202,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="on-media hidden lg:flex items-stretch h-[52px] bg-[#C9A227] text-[#fff]">
+          <div className="on-media hidden lg:flex items-stretch h-[52px] bg-[var(--gold)] text-white">
             {navItems.map((item) => (
               <div
                 key={item.href + item.label}
@@ -207,12 +220,12 @@ export default function Navbar() {
                   {item.children && <span className="text-sm leading-none"></span>}
                 </Link>
                 {item.children && openDropdown === item.label && (
-                  <div className="absolute left-0 top-full min-w-[230px] bg-white text-[#222] shadow-xl py-2 z-50">
+                  <div className="absolute left-0 top-full min-w-[230px] bg-[var(--bg-2)] text-[var(--fg)] shadow-xl py-2 z-50 border border-[var(--line)]">
                     {item.children.map((child) => (
                       <Link
                         key={child.href + child.label}
                         href={child.href}
-                        className="block px-4 py-2.5 text-sm hover:bg-[#C9A227]/15 hover:text-[#8a6b12]"
+                        className="block px-4 py-2.5 text-sm hover:bg-[var(--gold)]/15 hover:text-[var(--gold-dark)]"
                       >
                         {child.label}
                       </Link>
@@ -231,17 +244,17 @@ export default function Navbar() {
             </button>
           </div>
 
-          <div className="lg:hidden flex items-center justify-end h-full pr-3 bg-white">
+          <div className="lg:hidden flex items-center justify-end h-full pr-3 bg-[var(--bg-2)]">
             <button
               type="button"
               onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-              className="flex items-center justify-center w-10 h-10 text-[#333]"
+              className="flex items-center justify-center w-10 h-10 text-[var(--fg)]"
               aria-label={theme === "light" ? t.nav.themeDark : t.nav.themeLight}
             >
               {theme === "light" ? <MoonIcon /> : <SunIcon />}
             </button>
             <button
-              className="flex items-center justify-center w-10 h-10 text-[#333]"
+              className="flex items-center justify-center w-10 h-10 text-[var(--fg)]"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle menu"
             >
@@ -252,19 +265,19 @@ export default function Navbar() {
       
 
       {menuOpen && (
-        <div className="lg:hidden bg-white border-t border-black/10 px-5 py-4">
-          <a href="tel:+255659500557" className="block py-2 text-sm text-[#444]">
+        <div className="lg:hidden bg-[var(--bg-2)] border-t border-[var(--line)] px-5 py-4">
+          <a href="tel:+255659500557" className="block py-2 text-sm text-[var(--fg-muted)]">
             +255 659 500 557
           </a>
-          <a href="mailto:info@impelisa.com" className="block py-2 text-sm text-[#444]">
+          <a href="mailto:info@impelisa.com" className="block py-2 text-sm text-[var(--fg-muted)]">
             info@impelisa.com
           </a>
           {navItems.map((item) => (
-            <div key={item.label} className="border-t border-black/5">
+            <div key={item.label} className="border-t border-[var(--line)]">
               <Link
                 href={item.href}
                 className={`block py-3 text-sm font-medium ${
-                  isActive(item) ? "text-[var(--gold)]" : "text-[#222]"
+                  isActive(item) ? "text-[var(--gold)]" : "text-[var(--fg)]"
                 }`}
                 onClick={() => setMenuOpen(false)}
               >
@@ -274,7 +287,7 @@ export default function Navbar() {
                 <Link
                   key={child.href + child.label}
                   href={child.href}
-                  className="block py-2 pl-4 text-sm text-[#555]"
+                  className="block py-2 pl-4 text-sm text-[var(--fg-muted)]"
                   onClick={() => setMenuOpen(false)}
                 >
                   {child.label}
@@ -282,10 +295,10 @@ export default function Navbar() {
               ))}
             </div>
           ))}
-          <Link href="/about" className="block py-3 text-sm border-t border-black/5" onClick={() => setMenuOpen(false)}>
+          <Link href="/about" className="block py-3 text-sm border-t border-[var(--line)] text-[var(--fg)]" onClick={() => setMenuOpen(false)}>
             {t.nav.about}
           </Link>
-          <Link href="/blog" className="block py-3 text-sm" onClick={() => setMenuOpen(false)}>
+          <Link href="/blog" className="block py-3 text-sm text-[var(--fg)]" onClick={() => setMenuOpen(false)}>
             {t.nav.travelTips}
           </Link>
           <div className="pt-3">
@@ -295,7 +308,7 @@ export default function Navbar() {
                 openModal();
                 setMenuOpen(false);
               }}
-              className="w-full bg-[#C9A227] text-white font-semibold py-3"
+              className="w-full bg-[var(--gold)] text-black font-semibold py-3"
             >
               {t.nav.planATrip}
             </button>
@@ -309,13 +322,16 @@ export default function Navbar() {
                 className={`py-2 text-xs rounded border ${
                   locale === item.id
                     ? "border-[var(--gold)] text-[var(--gold)]"
-                    : "border-black/10 text-[#444]"
+                    : "border-[var(--line)] text-[var(--fg-muted)]"
                 }`}
               >
-                {item.short}
+                {item.short} · {currencyForLocale(item.id)}
               </button>
             ))}
           </div>
+          <p className="pt-2 text-center text-xs text-[var(--fg-muted)]">
+            {currency}
+          </p>
         </div>
       )}
     </header>

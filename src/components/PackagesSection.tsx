@@ -2,94 +2,84 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import { interpolate } from "@/i18n";
 
-const packages = [
+const packageCatalog = [
   {
     id: 1,
-    price: "2,124",
-    days: "11 Days",
-    title: "11 Days Safari & Zanzibar",
-    description: "Best of both worlds: wildlife and tropical beaches.",
-    category: "Safari",
+    price: 2124,
+    category: "safari" as const,
     image:
       "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 2,
-    price: "2,932",
-    days: "15 Days",
-    title: "15 Days Safari & Zanzibar",
-    description: "Travel at your own pace through iconic parks and islands.",
-    category: "Safari",
+    price: 2932,
+    category: "safari" as const,
     image:
       "https://images.unsplash.com/photo-1549366021-9f761d450615?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 3,
-    price: "2,288",
-    days: "9 Days",
-    title: "9 Days Safari",
-    description: "Experience the Great Migration and Mara River crossing.",
-    category: "Safari",
+    price: 2288,
+    category: "safari" as const,
     image:
       "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 4,
-    price: "1,565",
-    days: "7 Days",
-    title: "7 Days Safari",
-    description: "Visit two of Africa's remarkable wildlife destinations.",
-    category: "Safari",
+    price: 1565,
+    category: "safari" as const,
     image:
       "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 5,
-    price: "1,771",
-    days: "6–7 Days",
-    title: "Climbing Kilimanjaro – Marangu Route",
-    description: "Experience an unforgettable climb with local guides.",
-    category: "Adventure",
+    price: 1771,
+    category: "adventure" as const,
     image:
       "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 6,
-    price: "505",
-    days: "10 Days",
-    title: "10 Days Zanzibar",
-    description: "Discover turquoise waters, white sands and island culture.",
-    category: "Beach",
+    price: 505,
+    category: "beach" as const,
     image:
       "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 7,
-    price: "3,089",
-    days: "10 Days",
-    title: "10 Days Safari in the South",
-    description: "Explore the beautiful southern national parks of Tanzania.",
-    category: "Safari",
+    price: 3089,
+    category: "safari" as const,
     image:
       "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 8,
-    price: "499",
-    days: "5–14 Days",
-    title: "Zanzibar Beach Packages",
-    description: "Enjoy days of relaxation in a tropical island paradise.",
-    category: "Beach",
+    price: 499,
+    category: "beach" as const,
     image:
       "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1000&q=85",
   },
 ];
 
 export default function PackagesSection() {
-  const [selectedPackage, setSelectedPackage] = useState<
-    (typeof packages)[number] | null
-  >(null);
+  const { t, formatPrice } = useLanguage();
+  const copy = t.catalog;
+  const packages = packageCatalog.map((item, index) => {
+    const n = index + 1;
+    const key = `p${n}` as "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7" | "p8";
+    return {
+      ...item,
+      days: copy[`${key}d`],
+      title: copy[`${key}t`],
+      description: copy[`${key}b`],
+      categoryLabel: copy[item.category],
+    };
+  });
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedPackage = packages.find((item) => item.id === selectedId) ?? null;
 
   const [showAll, setShowAll] = useState(false);
 
@@ -104,12 +94,9 @@ export default function PackagesSection() {
     <section className="packages-section" id="packages">
       <div className="packages-heading">
         <div>
-          <span className="packages-subtitle">DISCOVER TANZANIA</span>
-          <h2>Our Top Beach &amp; Safari Packages</h2>
-          <p>
-            Explore unforgettable wildlife adventures, beautiful beaches
-            and amazing experiences across Tanzania.
-          </p>
+          <span className="packages-subtitle">{copy.eyebrow}</span>
+          <h2>{copy.title}</h2>
+          <p>{copy.body}</p>
         </div>
       </div>
 
@@ -124,11 +111,11 @@ export default function PackagesSection() {
               />
 
               <span className="package-price">
-                From ${item.price} USD*
+                {interpolate(t.destPage.priceTag, { price: formatPrice(item.price) })}
               </span>
 
               <span className="package-category">
-                {item.category}
+                {item.categoryLabel}
               </span>
             </div>
 
@@ -144,14 +131,14 @@ export default function PackagesSection() {
                   className="package-enquire"
                   onClick={() => enquire(item.title)}
                 >
-                  Enquire Now
+                  {copy.enquire}
                 </button>
 
                 <button
                   className="package-read"
-                  onClick={() => setSelectedPackage(item)}
+                  onClick={() => setSelectedId(item.id)}
                 >
-                  Read More
+                  {copy.readMore}
                 </button>
               </div>
             </div>
@@ -164,19 +151,19 @@ export default function PackagesSection() {
           className="show-packages"
           onClick={() => setShowAll(!showAll)}
         >
-          {showAll ? "SHOW FEWER TRIPS" : "SHOW ALL CUSTOMIZABLE TRIPS"}
+          {showAll ? copy.showFewer : copy.showAll}
           <span>→</span>
         </button>
 
         <p>
-          Every journey can be customized to match your interests and budget.
+          {copy.note}
         </p>
       </div>
 
       {selectedPackage && (
         <div
           className="package-modal-overlay"
-          onClick={() => setSelectedPackage(null)}
+          onClick={() => setSelectedId(null)}
         >
           <div
             className="package-modal"
@@ -186,8 +173,8 @@ export default function PackagesSection() {
           >
             <button
               className="package-modal-close"
-              onClick={() => setSelectedPackage(null)}
-              aria-label="Close"
+              onClick={() => setSelectedId(null)}
+              aria-label={t.planner.close}
             >
               ×
             </button>
@@ -199,23 +186,26 @@ export default function PackagesSection() {
 
             <div className="package-modal-content">
               <span className="packages-subtitle">
-                {selectedPackage.days} · {selectedPackage.category}
+                {selectedPackage.days} · {selectedPackage.categoryLabel}
               </span>
 
               <h2>{selectedPackage.title}</h2>
 
+              <p className="package-modal-price">
+                {interpolate(t.destPage.priceTag, {
+                  price: formatPrice(selectedPackage.price),
+                })}
+              </p>
+
               <p>{selectedPackage.description}</p>
 
-              <p>
-                Contact our travel team to customize your itinerary,
-                accommodation and activities.
-              </p>
+              <p>{copy.contact}</p>
 
               <button
                 className="package-enquire"
                 onClick={() => enquire(selectedPackage.title)}
               >
-                Enquire About This Trip
+                {copy.enquireTrip}
               </button>
             </div>
           </div>

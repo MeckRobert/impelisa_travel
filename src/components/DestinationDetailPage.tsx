@@ -4,6 +4,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TripPlannerButton from "@/components/TripPlannerButton";
 import { useLanguage } from "@/context/LanguageContext";
+import { interpolate } from "@/i18n";
+import { DESTINATION_PRICE_USD } from "@/lib/prices";
 
 export interface DestinationConfig {
   /** key inside t.destDetail (e.g. "serengeti") */
@@ -27,7 +29,7 @@ function diffKey(diff: string): string {
 }
 
 export default function DestinationDetailPage({ config }: { config: DestinationConfig }) {
-  const { t } = useLanguage();
+  const { t, formatPrice } = useLanguage();
   const ui = t.destDetail;
   const dest = t.destDetail[config.key] as typeof t.destDetail.serengeti;
 
@@ -42,6 +44,9 @@ export default function DestinationDetailPage({ config }: { config: DestinationC
 
   const activities = [dest.a1, dest.a2, dest.a3, dest.a4, dest.a5, dest.a6];
   const dk = diffKey(dest.difficulty);
+  const priceLabel = interpolate(dest.price, {
+    price: formatPrice(DESTINATION_PRICE_USD[config.key]),
+  });
 
   return (
     <main>
@@ -118,7 +123,9 @@ export default function DestinationDetailPage({ config }: { config: DestinationC
               <span className="text-white/50">{ui.difficulty}:</span>
               <span className={`font-semibold ${difficultyColor[dk]}`}>{dest.difficulty}</span>
             </div>
-            
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-[var(--gold)] font-semibold">{priceLabel}</span>
+            </div>
           </div>
         </div>
       </section>
@@ -137,7 +144,8 @@ export default function DestinationDetailPage({ config }: { config: DestinationC
             <div className="bg-[var(--bg-3)] rounded-2xl p-7 border border-white/8 space-y-4">
               <InfoRow icon="" label={ui.duration} value={dest.duration} />
               <InfoRow icon="" label={ui.bestTime} value={dest.bestTime} />
-              <InfoRow icon="" label={ui.difficulty} value={dest.difficulty} highlight />
+              <InfoRow icon="" label={ui.difficulty} value={dest.difficulty} />
+              <InfoRow icon="" label={t.destPage.from} value={formatPrice(DESTINATION_PRICE_USD[config.key])} highlight />
               <TripPlannerButton className="w-full flex items-center justify-center gap-2 text-sm font-semibold bg-[var(--gold)] hover:brightness-110 text-black py-3 rounded-xl transition-all duration-200 mt-2">
                 {ui.bookNow}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
