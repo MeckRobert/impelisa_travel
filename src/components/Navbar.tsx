@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTripPlanner } from "@/context/TripPlannerContext";
 import { currencyForLocale, useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
+import { CIRCUITS } from "@/lib/circuits";
 import { LOCALES } from "@/i18n";
 import { usePathname } from "next/navigation";
 
@@ -37,13 +38,10 @@ export default function Navbar() {
     {
       label: t.nav.destinations,
       href: "/destinations",
-      children: [
-        { label: t.destDetail.serengeti.name, href: "/destinations/serengeti" },
-        { label: t.destDetail.ngorongoro.name, href: "/destinations/ngorongoro" },
-        { label: t.destDetail.zanzibar.name, href: "/destinations/zanzibar" },
-        { label: t.destDetail.kilimanjaro.name, href: "/destinations/kilimanjaro" },
-        { label: t.destDetail.mikumi.name, href: "/destinations/mikumi" },
-      ],
+      children: CIRCUITS.map((circuit) => ({
+        label: circuit.name,
+        href: `/destinations/circuits/${circuit.slug}`,
+      })),
     },
     {
       label: t.nav.beachSafaris,
@@ -220,7 +218,7 @@ export default function Navbar() {
                   {item.children && <span className="text-sm leading-none"></span>}
                 </Link>
                 {item.children && openDropdown === item.label && (
-                  <div className="absolute left-0 top-full min-w-[230px] bg-[var(--bg-2)] text-[var(--fg)] shadow-xl py-2 z-50 border border-[var(--line)]">
+                  <div className="absolute left-0 top-full min-w-[260px] bg-[var(--bg-2)] text-[var(--fg)] shadow-xl py-2 z-50 border border-[var(--line)]">
                     {item.children.map((child) => (
                       <Link
                         key={child.href + child.label}

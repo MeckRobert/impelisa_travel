@@ -6,6 +6,7 @@ interface TripPlannerButtonProps {
   children: ReactNode;
   className?: string;
   id?: string;
+  destination?: string;
 }
 
 /**
@@ -16,10 +17,11 @@ export default function TripPlannerButton({
   children,
   className = "btn-gold",
   id,
+  destination,
 }: TripPlannerButtonProps) {
   const { openModal } = useTripPlanner();
   return (
-    <button id={id} onClick={() => openModal()} className={className}>
+    <button id={id} onClick={() => openModal(destination ? { destination } : undefined)} className={className}>
       {children}
     </button>
   );

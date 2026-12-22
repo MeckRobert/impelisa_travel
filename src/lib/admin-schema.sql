@@ -21,22 +21,28 @@ CREATE TABLE IF NOT EXISTS destinations (
   country     TEXT NOT NULL DEFAULT 'Tanzania',
   description TEXT,
   image_url   TEXT,
+  circuit     TEXT NOT NULL DEFAULT 'northern',
   status      TEXT DEFAULT 'active',
   created_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
+ALTER TABLE destinations ADD COLUMN IF NOT EXISTS circuit TEXT;
+UPDATE destinations SET circuit = 'northern' WHERE circuit IS NULL OR btrim(circuit) = '';
+ALTER TABLE destinations ALTER COLUMN circuit SET DEFAULT 'northern';
+ALTER TABLE destinations ALTER COLUMN circuit SET NOT NULL;
+
 -- Seed destinations if empty
-INSERT INTO destinations (name, country, description, image_url, status)
+INSERT INTO destinations (name, country, description, image_url, circuit, status)
 SELECT * FROM (VALUES
-  ('Serengeti National Park', 'Tanzania', 'Famous for the Great Migration', '/images/serengeti.jpg', 'active'),
-  ('Ngorongoro Crater',       'Tanzania', 'UNESCO World Heritage Site',     '/images/ngorongoro.jpg', 'active'),
-  ('Zanzibar',                'Tanzania', 'Pristine beaches and culture',   '/images/zanzibar.jpg', 'active'),
-  ('Mount Kilimanjaro',       'Tanzania', 'Africa''s highest peak',         '/images/kilimanjaro.jpg', 'active'),
-  ('Mikumi National Park',    'Tanzania', 'Tanzania''s most accessible park','/images/mikumi.jpg', 'active'),
-  ('Lake Manyara',            'Tanzania', 'Flamingo paradise',              '/images/manyara.jpg', 'active'),
-  ('Ruaha National Park',     'Tanzania', 'Tanzania''s largest national park','/images/ruaha.jpg', 'active'),
-  ('Tarangire National Park', 'Tanzania', 'Famous for elephant herds',      '/images/tarangire.jpg', 'active')
-) AS v(name, country, description, image_url, status)
+  ('Serengeti National Park', 'Tanzania', 'Famous for the Great Migration', '/images/serengeti.jpg', 'northern', 'active'),
+  ('Ngorongoro Crater',       'Tanzania', 'UNESCO World Heritage Site',     '/images/ngorongoro.jpg', 'northern', 'active'),
+  ('Zanzibar',                'Tanzania', 'Pristine beaches and culture',   '/images/zanzibar.jpg', 'swahili-beaches', 'active'),
+  ('Mount Kilimanjaro',       'Tanzania', 'Africa''s highest peak',         '/images/kilimanjaro.jpg', 'northern', 'active'),
+  ('Mikumi National Park',    'Tanzania', 'Tanzania''s most accessible park','/images/mikumi.jpg', 'southern', 'active'),
+  ('Lake Manyara',            'Tanzania', 'Flamingo paradise',              '/images/manyara.jpg', 'northern', 'active'),
+  ('Ruaha National Park',     'Tanzania', 'Tanzania''s largest national park','/images/ruaha.jpg', 'southern', 'active'),
+  ('Tarangire National Park', 'Tanzania', 'Famous for elephant herds',      '/images/tarangire.jpg', 'northern', 'active')
+) AS v(name, country, description, image_url, circuit, status)
 WHERE NOT EXISTS (SELECT 1 FROM destinations LIMIT 1);
 
 -- 3. Safari packages table

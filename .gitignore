@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# uploaded destination photos
+/public/uploads/destinations/*
+!/public/uploads/destinations/.gitkeep
