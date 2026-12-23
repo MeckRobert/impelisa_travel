@@ -1,4 +1,5 @@
 "use client";
+import { Suspense } from "react";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,6 +18,14 @@ type NavItem = {
 };
 
 export default function Navbar() {
+  return (
+    <Suspense fallback={<div className="h-20" />}>
+      <NavbarContent />
+    </Suspense>
+  );
+}
+
+export  function NavbarContent() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
