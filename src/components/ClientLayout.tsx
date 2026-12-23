@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import TripPlannerModal from "@/components/TripPlannerModal";
 import { ReactNode, Suspense } from "react";
 import { usePathname } from "next/navigation";
+import ChatWidget from "@/components/chatbot/ChatWidget";
 
 function ClientLayoutContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -14,7 +15,11 @@ function ClientLayoutContent({ children }: { children: ReactNode }) {
   return (
     <div className={isAdmin ? undefined : "public-site"}>
       {children}
-      {!isAdmin && <TripPlannerModal />}
+      {!isAdmin && (
+        <>
+          <TripPlannerModal />
+          <ChatWidget />
+        </>)}
     </div>
   );
 }
