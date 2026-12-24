@@ -115,7 +115,7 @@ function CircuitContent() {
         label="Destinations"
         title={circuit.name}
         subtitle={circuit.summary}
-        imageSrc="/images/hero-safari.png"
+        imageSrc="/images/beach.png"
         imageAlt={circuit.name}
       />
 

@@ -6,53 +6,151 @@ import { Headset } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Locale } from "@/i18n";
 
-const translations: Record<
-  Locale,
-  { title: string; subtitle: string; greeting: string; placeholder: string; setup: string }
-> = {
+type Destination = {
+  id: number;
+  name: string;
+  country: string;
+  description: string;
+  circuit: string;
+};
+
+type Package = {
+  id: number;
+  name: string;
+  duration_days: number;
+  price_per_person: string;
+  description: string | null;
+};
+
+type Message = {
+  role: "user" | "assistant";
+  text: string;
+  destinations?: Destination[];
+  packages?: Package[];
+};
+
+const translations: Record<Locale, {
+  title: string;
+  subtitle: string;
+  greeting: string;
+  placeholder: string;
+  send: string;
+  loading: string;
+  noResults: string;
+  error: string;
+}> = {
   en: {
     title: "Impelisa Assistant",
     subtitle: "Your travel companion",
-    greeting:
-      "Hello! Welcome to Impelisa Travel & Tour. I'm your virtual travel assistant. How can I help you plan your next adventure?",
+    greeting: "Hello! Welcome to Impelisa Travel & Tour. How can I help you plan your next adventure?",
     placeholder: "Type your message...",
-    setup: "Our AI assistant is being configured. Please contact our team for assistance.",
+    send: "Send",
+    loading: "Searching our travel information...",
+    noResults: "I couldn't find a matching destination or package. Please try another search or contact our team.",
+    error: "Sorry, something went wrong. Please try again.",
   },
   sw: {
     title: "Msaidizi wa Impelisa",
     subtitle: "Mwenza wako wa safari",
-    greeting:
-      "Habari! Karibu Impelisa Travel & Tour. Mimi ni msaidizi wako wa safari. Naweza kukusaidiaje kupanga safari yako ijayo?",
+    greeting: "Habari! Karibu Impelisa Travel & Tour. Naweza kukusaidiaje kupanga safari yako ijayo?",
     placeholder: "Andika ujumbe wako...",
-    setup: "Msaidizi wetu wa AI anaandaliwa. Tafadhali wasiliana na timu yetu kwa msaada.",
+    send: "Tuma",
+    loading: "Natafuta taarifa za safari...",
+    noResults: "Sijapata eneo au kifurushi kinacholingana. Jaribu kutafuta tena au wasiliana na timu yetu.",
+    error: "Samahani, hitilafu imetokea. Tafadhali jaribu tena.",
   },
   fr: {
     title: "Assistant Impelisa",
     subtitle: "Votre compagnon de voyage",
-    greeting:
-      "Bonjour ! Bienvenue chez Impelisa Travel & Tour. Je suis votre assistant de voyage virtuel. Comment puis-je vous aider à organiser votre prochaine aventure ?",
+    greeting: "Bonjour ! Bienvenue chez Impelisa Travel & Tour. Comment puis-je vous aider à organiser votre prochain voyage ?",
     placeholder: "Écrivez votre message...",
-    setup: "Notre assistant IA est en cours de configuration. Veuillez contacter notre équipe.",
+    send: "Envoyer",
+    loading: "Recherche des informations de voyage...",
+    noResults: "Aucune destination ou formule correspondante trouvée. Essayez une autre recherche ou contactez notre équipe.",
+    error: "Une erreur s'est produite. Veuillez réessayer.",
   },
   zh: {
     title: "Impelisa 智能助手",
     subtitle: "您的旅行伙伴",
-    greeting:
-      "您好！欢迎来到 Impelisa Travel & Tour。我是您的虚拟旅行助手。请问我可以如何帮助您规划下一次旅行？",
+    greeting: "您好！欢迎来到 Impelisa Travel & Tour。我可以如何帮助您规划下一次旅行？",
     placeholder: "输入您的消息...",
-    setup: "我们的人工智能助手正在配置中。如需帮助，请联系我们的团队。",
+    send: "发送",
+    loading: "正在搜索旅游信息...",
+    noResults: "没有找到匹配的目的地或旅游套餐。请尝试其他搜索或联系我们的团队。",
+    error: "抱歉，发生错误。请重试。",
   },
 };
 
 export default function ChatWidget() {
   const { locale, setLocale } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
   const content = translations[locale];
+
+  async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const question = input.trim();
+
+    if (!question || loading) return;
+
+    setMessages((previous) => [
+      ...previous,
+      { role: "user", text: question },
+    ]);
+
+    setInput("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/chat/search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: question }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error("Search failed");
+      }
+
+      const destinations: Destination[] = data.destinations ?? [];
+      const packages: Package[] = data.packages ?? [];
+
+      const hasResults =
+        destinations.length > 0 || packages.length > 0;
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          text: hasResults ? "Here is what I found in our travel database:" : content.noResults,
+          destinations,
+          packages,
+        },
+      ]);
+    } catch (error) {
+      console.error("[CHAT WIDGET]", error);
+
+      setMessages((previous) => [
+        ...previous,
+        { role: "assistant", text: content.error },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="fixed bottom-5 right-5 z-[9999] font-sans">
       {isOpen && (
-        <div className="mb-4 flex h-[480px] w-[min(360px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl border border-[#c9a44c]/40 bg-white shadow-2xl">
+        <div className="mb-4 flex h-[520px] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl border border-[#c9a44c]/40 bg-white shadow-2xl">
+
           {/* Header */}
           <div className="flex items-center justify-between bg-[#151515] p-4 text-white">
             <div>
@@ -67,7 +165,7 @@ export default function ChatWidget() {
             <button
               onClick={() => setIsOpen(false)}
               aria-label="Close chat"
-              className="rounded-lg px-3 py-1 text-xl text-white hover:bg-white/10"
+              className="rounded-lg px-3 py-1 text-xl hover:bg-white/10"
             >
               ×
             </button>
@@ -78,13 +176,12 @@ export default function ChatWidget() {
             <label htmlFor="chat-language" className="sr-only">
               Chat language
             </label>
+
             <select
               id="chat-language"
               value={locale}
-              onChange={(event) =>
-                setLocale(event.target.value as Locale)
-              }
-              className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm text-gray-700 outline-none"
+              onChange={(event) => setLocale(event.target.value as Locale)}
+              className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm text-gray-700"
             >
               <option value="en">English</option>
               <option value="sw">Kiswahili</option>
@@ -93,35 +190,89 @@ export default function ChatWidget() {
             </select>
           </div>
 
-          {/* Chat area */}
-          <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#faf9f6] p-4">
-            <div className="max-w-[90%] self-start rounded-2xl rounded-tl-sm border border-[#e6d8b5] bg-white p-3 text-sm leading-relaxed text-gray-800 shadow-sm">
+          {/* Conversation */}
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-white p-4">
+
+            <div className="max-w-[90%] self-start rounded-2xl rounded-tl-sm border border-[#e6d8b5] bg-white p-3 text-sm text-gray-800 shadow-sm">
               {content.greeting}
             </div>
 
-            <div className="mt-auto rounded-xl bg-[#f1ead9] p-3 text-xs leading-relaxed text-gray-700">
-              {content.setup}
-            </div>
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={`max-w-[95%] rounded-2xl p-3 text-sm shadow-sm ${
+                  message.role === "user"
+                   ? "self-end bg-[#c9a44c] "
+                   : "self-start border border-[#e6d8b5]  text-[#333333]"
+                }`}
+              >
+                <p className="whitespace-pre-wrap">{message.text}</p>
+
+                {message.destinations?.map((destination) => (
+                  <div key={destination.id} className="mt-3 rounded-lg bg-[#faf9f6] p-3 text-gray-800">
+                    <p className="font-semibold text-[#9b7629]">
+                      {destination.name}
+                    </p>
+                    <p className="mt-1 text-xs">{destination.country} · {destination.circuit}</p>
+                    <p className="mt-2 text-xs leading-relaxed">
+                      {destination.description}
+                    </p>
+                  </div>
+                ))}
+
+                {message.packages?.map((item) => (
+                  <div key={item.id} className="mt-3 rounded-lg bg-[#faf9f6] p-3 text-gray-800">
+                    <p className="font-semibold text-[#9b7629]">
+                      {item.name}
+                    </p>
+                    <p className="mt-1 text-xs">
+                      Duration: {item.duration_days} days
+                    </p>
+                    <p className="mt-1 text-xs">
+                      Price per person: {item.price_per_person}
+                    </p>
+                    {item.description && (
+                      <p className="mt-2 text-xs">{item.description}</p>
+                    )}
+                    <p className="mt-2 text-[11px] text-gray-500">
+                      Price shown as stored in our database. Please contact our team to confirm current pricing and availability.
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            {loading && (
+              <div className="self-start rounded-xl bg-white p-3 text-xs text-gray-500 shadow-sm">
+                {content.loading}
+              </div>
+            )}
           </div>
 
-          {/* Input preview */}
-          <div className="border-t border-gray-200 bg-white p-3">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                disabled
-                placeholder={content.placeholder}
-                className="min-w-0 flex-1 rounded-full border border-gray-200 bg-gray-100 px-4 py-3 text-sm outline-none"
-              />
-              <button
-                disabled
-                aria-label="Send message"
-                className="rounded-full bg-[#c9a44c] px-4 text-white opacity-50"
-              >
-                ➤
-              </button>
-            </div>
-          </div>
+          {/* Message input */}
+          <form
+            onSubmit={sendMessage}
+            className="flex gap-2 border-t border-gray-200 bg-white p-3"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={content.placeholder}
+              maxLength={500}
+              disabled={loading}
+              className="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#c9a44c]"
+            />
+
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              aria-label={content.send}
+              className="rounded-full bg-[#c9a44c] px-4 text-white disabled:opacity-50"
+            >
+              ➤
+            </button>
+          </form>
         </div>
       )}
 

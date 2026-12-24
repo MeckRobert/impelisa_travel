@@ -73,7 +73,7 @@ export default function DestinationsPage() {
         label={t.destPage.label}
         title={t.destPage.title}
         subtitle={t.destPage.subtitle}
-        imageSrc="/images/hero-safari.png"
+        imageSrc="/images/beach.png"
         imageAlt="African safari landscape"
       />
 
